@@ -93,7 +93,7 @@ You must be logged in to access the API. Currently, the API is only accessible t
 ### Navigation
 The API can be navigated using the url links between different displays. 
 ### Course Creation
-Courses, new Users, Course Teams, and Rotations are all automatically derived using the ___courseworks_id___. The courseworks id is the course id found in courseworks.
+Courses, new Users, Course Teams, and Hospitals are all automatically derived using the ___courseworks_id___. The courseworks id is the course id found in courseworks.
 #### Finding the Course ID
 1. Log in to https://couseworks2.columbia.edu
 2. Click into a course.

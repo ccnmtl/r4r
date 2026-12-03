@@ -27,6 +27,7 @@ MIDDLEWARE += [  # noqa
 ]
 
 INSTALLED_APPS += [  # noqa
+    'django.contrib.postgres',
     'django_bootstrap5',
     'django_extensions',
     'markdownify.apps.MarkdownifyConfig',

@@ -8,7 +8,7 @@ import axios from 'axios';
 
 
 export default function Sidebar({unread = 0}) {
-    const [rotations, setRotations] = useState([]);
+    const [hospitals, setHospitals] = useState([]);
     const [navList, setNavList] = useState([
         ['Feedback', 'feedback'],
         [],
@@ -21,22 +21,22 @@ export default function Sidebar({unread = 0}) {
     const PATH = window.location.pathname;
 
     useEffect(() => {
-        axios.get(`/api/course/${courseId}/rotations/`)
-            .then(response => setRotations(response.data));
+        axios.get(`/api/course/${courseId}/hospitals/`)
+            .then(response => setHospitals(response.data));
     }, []);
 
     useEffect(() => {
         const nav = [['Feedback', 'feedback']];
-        rotations.forEach(item =>
+        hospitals.forEach(item =>
             nav.push([
-                `Case: ${item['title']}`, `rotation/${item['id']}`]));
+                `Case: ${item['title']}`, `hospital/${item['id']}`]));
         nav.push(
             ['Members', 'members'],
             ['Insights', 'insights'],
             ['About eHospital', 'about']
         );
         setNavList(nav);
-    }, [rotations]);
+    }, [hospitals]);
 
     return <nav
         className={`app-sidebar d-flex flex-column flex-shrink-0 p-3 sticky-top 
@@ -81,7 +81,7 @@ export default function Sidebar({unread = 0}) {
                         </Link>
                     </li>
                     :
-                    <div className='spinner-border mx-3'
+                    <div key={i} className='spinner-border mx-3'
                         role='status'
                     >
                         <span className='visually-hidden'>Loading...</span>

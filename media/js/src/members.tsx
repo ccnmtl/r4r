@@ -1,7 +1,6 @@
 import React from 'react';
 import Dashboard from './dashboard';
 import TabList from './tabList';
-import { generateNestedRoute } from './utils';
 
 
 const faculty = <section>
@@ -22,14 +21,15 @@ const membersTabs = [
     {path: 'faculty', el: faculty}
 ];
 
-export const membersRoutes = generateNestedRoute(
-    {path: 'members', el: <Members />},
-    membersTabs
-);
+export const membersRoutes = {
+    path: 'members',
+    el: <Members />,
+    children: membersTabs
+};
 
 export default function Members() {
     return <Dashboard
-        detail='Teams, interns and faculty in your rotations.'
+        detail='Teams, interns and faculty in your hospitals.'
         title='Members'
     >
         <TabList tabs={membersTabs} />

@@ -3,15 +3,15 @@ from django.contrib.auth.models import User
 from django.utils.decorators import method_decorator
 from django.views.generic import TemplateView
 from django.views.decorators.csrf import ensure_csrf_cookie
-from r4r.main.models import Case, Course, Prompt, Team, Rotation
+from r4r.main.models import Course, Prompt, Team, Hospital, Media, Quiz, Round
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from r4r.main.mixins import IsStaffMixin
 from r4r.main.serializers import (
-    CourseDetailSerializer, CourseListSerializer, RotationSerializer,
-    TeamSerializer, UserSerializer, CaseSerializer, PromptSerializer,
-    RotationBriefSerializer
+    CourseDetailSerializer, CourseListSerializer, HospitalSerializer,
+    TeamSerializer, UserSerializer, PromptSerializer,
+    HospitalBriefSerializer, MediaSerializer, QuizSerializer, RoundSerializer
 )
 from r4r.main.permissions import (
     IsSuperuserOrReadOnlyAuth, IsStaffOrReadOnlyAuth
@@ -35,22 +35,12 @@ class UserViewSet(LoginRequiredMixin, viewsets.ModelViewSet):
         #  GET instructor courses
         courses = Course.objects.filter(instructors=user).distinct()
         #  ADD student courses
-        courses.union(Course.objects.filter(pk__in=Rotation.objects.filter(
+        courses.union(Course.objects.filter(pk__in=Hospital.objects.filter(
             pk__in=Team.objects.filter(members=user).distinct())))
 
         serializer = CourseListSerializer(
             courses, many=True, context={'request': request})
         return Response(serializer.data)
-
-
-class CaseViewSet(LoginRequiredMixin, viewsets.ModelViewSet):
-    """
-    API endpoint that allows courses to be viewed or edited.
-    """
-
-    queryset = Case.objects.all()
-    serializer_class = CaseSerializer
-    permission_classes = [IsStaffOrReadOnlyAuth]
 
 
 class CourseViewSet(LoginRequiredMixin, viewsets.ModelViewSet):
@@ -64,14 +54,14 @@ class CourseViewSet(LoginRequiredMixin, viewsets.ModelViewSet):
 
     @action(methods=['GET'], detail=True,
             permission_classes=[IsSuperuserOrReadOnlyAuth])
-    def rotations(self, request, pk=None):
+    def hospitals(self, request, pk=None):
         course = self.get_object()
 
         #  GET instructor courses
-        rotations = Rotation.objects.filter(course=course).distinct()
+        hospitals = Hospital.objects.filter(course=course).distinct()
 
-        serializer = RotationBriefSerializer(
-            rotations, many=True, context={'request': request})
+        serializer = HospitalBriefSerializer(
+            hospitals, many=True, context={'request': request})
         return Response(serializer.data)
 
     def list(self, request):
@@ -81,14 +71,26 @@ class CourseViewSet(LoginRequiredMixin, viewsets.ModelViewSet):
         return Response(serializer.data)
 
 
-class RotationViewSet(LoginRequiredMixin, viewsets.ModelViewSet):
+class HospitalViewSet(LoginRequiredMixin, viewsets.ModelViewSet):
     """
     API endpoint that allows courses to be viewed or edited.
     """
 
-    queryset = Rotation.objects.all()
-    serializer_class = RotationSerializer
+    queryset = Hospital.objects.all()
+    serializer_class = HospitalSerializer
     permission_classes = [IsSuperuserOrReadOnlyAuth]
+
+    @action(methods=['GET'], detail=True,
+            permission_classes=[IsStaffOrReadOnlyAuth])
+    def prompts(self, request, pk=None):
+        hospital = self.get_object()
+
+        #  GET instructor courses
+        prompts = Prompt.objects.filter(hospital=hospital).distinct()
+
+        serializer = PromptSerializer(
+            prompts, many=True, context={'request': request})
+        return Response(serializer.data)
 
 
 class PromptViewSet(LoginRequiredMixin, viewsets.ModelViewSet):
@@ -100,6 +102,38 @@ class PromptViewSet(LoginRequiredMixin, viewsets.ModelViewSet):
     serializer_class = PromptSerializer
     permission_classes = [IsStaffOrReadOnlyAuth]
 
+    @action(methods=['GET'], detail=True,
+            permission_classes=[IsStaffOrReadOnlyAuth])
+    def media(self, request, pk=None):
+        prompt = self.get_object()
+
+        #  GET instructor courses
+        prompts = Media.objects.filter(prompts__id=prompt).distinct()
+
+        serializer = MediaSerializer(
+            prompts, many=True, context={'request': request})
+        return Response(serializer.data)
+
+
+class QuizViewSet(LoginRequiredMixin, viewsets.ModelViewSet):
+    """
+    API endpoint that allows Quizzes to be viewed or edited
+    """
+
+    queryset = Quiz.objects.all()
+    serializer_class = QuizSerializer
+    permission_classes = [IsStaffOrReadOnlyAuth]
+
+
+class RoundViewSet(LoginRequiredMixin, viewsets.ModelViewSet):
+    """
+    API endpoint that allows Quizzes to be viewed or edited
+    """
+
+    queryset = Round.objects.all()
+    serializer_class = RoundSerializer
+    permission_classes = [IsStaffOrReadOnlyAuth]
+
 
 class TeamViewSet(IsStaffMixin, LoginRequiredMixin, viewsets.ModelViewSet):
     """
@@ -108,6 +142,16 @@ class TeamViewSet(IsStaffMixin, LoginRequiredMixin, viewsets.ModelViewSet):
 
     queryset = Team.objects.all()
     serializer_class = TeamSerializer
+    permission_classes = [IsStaffOrReadOnlyAuth]
+
+
+class MediaViewSet(LoginRequiredMixin, viewsets.ModelViewSet):
+    """
+    API endpoint to access static media uploads
+    """
+
+    queryset = Media.objects.all()
+    serializer_class = MediaSerializer
     permission_classes = [IsStaffOrReadOnlyAuth]
 
 

@@ -4,7 +4,6 @@ export default function Contact() {
     const handleSubmit = (event) => {
         event.preventDefault();
         const data = event;
-        console.log('Form data:', data);
     };
 
 

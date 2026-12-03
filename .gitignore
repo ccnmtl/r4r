@@ -164,3 +164,5 @@ data/
 package-lock.json
 marc-claude-designs/
 DESIGN.md
+media/*.jpg
+media/uploads/

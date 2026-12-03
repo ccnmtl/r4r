@@ -66,7 +66,7 @@
 .home-card__link { color: var(--card-accent); }
 .home-card__footer { border-top: 1px solid var(--card-line); }
 .home-card--members { --card-accent: #AE2573; --card-tint: #FBEFF5; --card-line: #EFC9DC; }
-.home-card--rotation { --card-accent: #C93D00; --card-tint: #FFF2EA; --card-line: #F7D2BD; }
+.home-card--hospital { --card-accent: #C93D00; --card-tint: #FFF2EA; --card-line: #F7D2BD; }
 .home-card--feedback { --card-accent: #228848; --card-tint: #EDF7F0; --card-line: #C6E5D0; }
 
 /* ---------- Student home ---------- */
@@ -79,13 +79,13 @@
 .lock-icon--step .lock-icon__shackle { width: 6px; height: 5px; border-color: #7A8A93; }
 .lock-icon--step .lock-icon__body { width: 9px; height: 7px; border-radius: 1.5px; background: #7A8A93; }
 
-/* ---------- Student rotation ---------- */
+/* ---------- Student hospital ---------- */
 .prompt-nav { top: 24px; }
 .prompt-nav__card { max-height: calc(100vh - 48px); }
 .prompt-body { line-height: 1.65; text-wrap: pretty; }
 .file-tile { width: 48px; height: 56px; }
 
-/* ---------- Discussion threads ---------- */
+/* ---------- Round threads ---------- */
 .thread-rail {
   width: 24px;
   background: linear-gradient(#DCE3E7, #DCE3E7) center / 2px 100% no-repeat;

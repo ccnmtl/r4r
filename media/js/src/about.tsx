@@ -14,7 +14,7 @@ const generateCards = (cards: RouteItem[]) => cards.map(({path, el}, i) =>
 
 const cards = [
     {path: 'Mission', el: <>Give every intern a structured, well-supported
-        rotation, and give faculty a clear view of how their interns are
+        hospital, and give faculty a clear view of how their interns are
         progressing.</>},
     {path: 'How it works', el: <>Faculty build a sequence of prompts, each with
         a file, link, round or quiz attached. Students work through the prompts
@@ -39,7 +39,7 @@ export default function About() {
                 <h1 className='h2 fw-bold mb-3'>About eHostpital</h1>
                 <p className='lead mb-4'>
                     eHospital is an education platform for clinical training.
-                    Faculty organize interns into teams, build rotations from
+                    Faculty organize interns into teams, build hospitals from
                     a sequence of prompts and supporting media, and review the
                     feedback interns share along the way.
                 </p>

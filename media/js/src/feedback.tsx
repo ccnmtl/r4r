@@ -1,7 +1,6 @@
 import React from 'react';
 import Dashboard from './dashboard';
 import TabList from './tabList';
-import { generateNestedRoute } from './utils';
 
 
 const comments = <section>
@@ -27,10 +26,11 @@ const feedbackTabs = [
     {path: 'teams', el: teams}
 ];
 
-export const feedbackRoutes = generateNestedRoute(
-    {path: 'feedback', el: <Feedback />},
-    feedbackTabs
-);
+export const feedbackRoutes = {
+    path: 'feedback',
+    el: <Feedback />,
+    children: feedbackTabs
+};
 
 export default function Feedback() {
     return <Dashboard

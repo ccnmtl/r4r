@@ -6,7 +6,7 @@ import CSRFToken from './csrfToken';
 
 const NAV = [
     ['/dashboard', 'Home'],
-    ['/rotation', 'Rotation'],
+    ['/hospital', 'Hospital'],
     ['/about', 'About']
 ];
 

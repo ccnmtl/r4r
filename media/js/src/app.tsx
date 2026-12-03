@@ -6,12 +6,12 @@ import About from './about';
 import CourseList from './courseList';
 import { authUser, generateNestedRoute, UserProps } from './utils';
 import Contact from './contact';
-import { rotationRoutes } from './rotation';
+import { hospitalRoutes } from './hospital';
 import { membersRoutes } from './members';
 import Insights from './insights';
-import Feedback, {feedbackRoutes} from './feedback';
+import { feedbackRoutes } from './feedback';
 import StudentDashboard from './studentDashboard';
-import StudentRotation from './studentRotation';
+import StudentHospital from './studentHospital';
 import Nav from './nav';
 
 declare global {
@@ -29,26 +29,30 @@ const staff = authUser.is_staff;
 
 const staffRoutes = <Route path='/' element={<Outlet />}>
     <Route index element={<CourseList />} />
-    <Route path='course/:courseId' element={<Nav />}>
-        <Route index element={<Feedback />} />
-        {feedbackRoutes}
-        {rotationRoutes}
-        {membersRoutes}
-        <Route path={'insights'} element={<Insights />} />
-        <Route path={'about'} element={<About />} />
-        <Route path={'contact'} element={<Contact />} />
-    </Route>;
+    {generateNestedRoute({
+        path: 'course/:courseId',
+        el: <Nav />,
+        children: [
+            feedbackRoutes,
+            hospitalRoutes,
+            membersRoutes,
+            {path: 'insights', el: <Insights />},
+            {path: 'about', el: <About />},
+            {path: 'contact', el: <Contact />}
+        ]}
+    )}
 </Route>;
 
-const studentRoutes = generateNestedRoute(
-    {path: '/', el: <Nav />},
-    [
+const studentRoutes = generateNestedRoute({
+    path: '/',
+    el: <Nav />,
+    children: [
         {path: 'dashboard', el: <StudentDashboard />},
         {path: 'about', el: <About />},
         {path: 'contact', el: <Contact />},
-        {path: 'rotation', el: <StudentRotation />}
+        {path: 'hospital', el: <StudentHospital />}
     ]
-);
+});
 
 export default function App() {
     return <Router>

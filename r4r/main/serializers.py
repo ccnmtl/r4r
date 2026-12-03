@@ -1,16 +1,10 @@
 from django.contrib.auth.models import User
 from r4r.main.models import (
-    Course, Team, Rotation, Case, Prompt
+    Course, Team, Hospital, Prompt, Media, Question, Quiz, Round
 )
 from rest_framework import serializers
 from r4r.main.utils import fetch_courseworks_data, get_ll
 from re import match, search
-
-
-class CaseSerializer(serializers.HyperlinkedModelSerializer):
-    class Meta:
-        model = Case
-        fields = '__all__'
 
 
 class PromptSerializer(serializers.HyperlinkedModelSerializer):
@@ -50,37 +44,36 @@ class CourseListSerializer(serializers.HyperlinkedModelSerializer):
         ]
 
 
-class RotationSerializer(serializers.HyperlinkedModelSerializer):
-    cases = serializers.SerializerMethodField('get_case')
+class HospitalSerializer(serializers.HyperlinkedModelSerializer):
     team = serializers.SerializerMethodField('get_team')
 
     class Meta:
-        model = Rotation
-        fields = ['url', 'title', 'head', 'course', 'case', 'team']
+        model = Hospital
+        fields = ['url', 'title', 'head', 'course', 'team']
 
-    def get_case(self, instance):
-        return CaseSerializer(
+    def get_prompt(self, instance):
+        return PromptSerializer(
             get_ll(instance.head), many=True, context=self.context).data
 
     def get_team(self, instance):
         return TeamRefSerializer(
-            Team.objects.filter(rotation=instance),
+            Team.objects.filter(hospital=instance),
             many=True,
             context=self.context).data
 
 
-class RotationBriefSerializer(serializers.ModelSerializer):
+class HospitalBriefSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Rotation
+        model = Hospital
         fields = ['id', 'title']
 
 
 class CourseDetailSerializer(serializers.HyperlinkedModelSerializer):
-    rotations = serializers.SerializerMethodField('get_rotations')
+    hospitals = serializers.SerializerMethodField('get_hospitals')
 
-    def get_rotations(self, instance):
-        return RotationSerializer(
-            instance.rotation_set.all(),
+    def get_hospitals(self, instance):
+        return HospitalSerializer(
+            instance.hospital_set.all(),
             many=True,
             context=self.context).data
 
@@ -88,7 +81,7 @@ class CourseDetailSerializer(serializers.HyperlinkedModelSerializer):
         model = Course
         fields = [
             'url', 'title', 'code', 'courseworks', 'is_active', 'created_at',
-            'details', 'instructors', 'rotations'
+            'details', 'instructors', 'hospitals'
         ]
 
     def validate_courseworks(self, value):
@@ -105,14 +98,14 @@ class CourseDetailSerializer(serializers.HyperlinkedModelSerializer):
             raise serializers.ValidationError("Course Enrollments not found")
         return value
 
-    def generate_team(self, group_id, number, rotation):
+    def generate_team(self, group_id, number, hospital):
         members = []
         team_data = fetch_courseworks_data(f'groups/{group_id}/users')
         member_data = map(lambda user: user['login_id'], team_data)
         for member in member_data:
             members.append(User.objects.get(username=member))
         team = Team.objects.create(
-            rotation=rotation, number=number)
+            hospital=hospital, number=number)
         team.members.set(members)
         team.save()
 
@@ -161,10 +154,10 @@ class CourseDetailSerializer(serializers.HyperlinkedModelSerializer):
             filtered_groups)
 
         for title in ['Medicine']:
-            rotation = Rotation.objects.create(title=title, course=course)
+            hospital = Hospital.objects.create(title=title, course=course)
 
             for (group_id, number) in teams:
-                self.generate_team(group_id, number, rotation)
+                self.generate_team(group_id, number, hospital)
         return course
 
 
@@ -173,3 +166,66 @@ class UserSerializer(serializers.HyperlinkedModelSerializer):
         model = User
         fields = ['url', 'id', 'username', 'first_name', 'last_name', 'email',
                   'is_staff']
+
+
+class MediaSerializer(serializers.HyperlinkedModelSerializer):
+    class Meta:
+        model = Media
+        fields = ['id', 'title', 'upload', 'upload_date']
+
+    def ensure_title(self, instance):
+        # I don't want to require users to think up a title, but there needs to
+        # be a searchable name for the selection.
+        if not instance.title or instance.title == '':
+            # Get the last segment of url, before the filetype
+            instance.title = search(
+                r'[^\/]+(?=\.\w+$)', instance.upload.name)[0]
+        instance.save()
+
+    def create(self, validated_data):
+        media = super().create(validated_data)
+        self.enforce_unique_title(media)
+        return media
+
+    def update(self, instance, validated_data):
+        media = super().update(instance, validated_data)
+        self.enforce_unique_title(media)
+        return media
+
+
+class QuestionSerializer(serializers.HyperlinkedModelSerializer):
+    class Meta:
+        model = Question
+        fields = ['id', 'detail', 'options', 'answer', 'value', 'media']
+
+
+class QuizSerializer(serializers.HyperlinkedModelSerializer):
+    questions = serializers.SerializerMethodField('get_questions')
+
+    def get_questions(self, instance):
+        return QuestionSerializer(
+            instance.quiz_set.all(),
+            many=True,
+            context=self.context).data
+
+    class Meta:
+        model = Quiz
+        fields = ['id', 'questions']
+
+    def validate_questions(self, value):
+        questions = []
+        for data in value:
+            question = Question.objects.get_or_create(id=data['id'])
+            questions.append(question)
+        return questions
+
+
+class RoundSerializer(serializers.HyperlinkedModelSerializer):
+    team = serializers.SerializerMethodField('get_team')
+
+    def get_team(self, instance):
+        return instance.team.number
+
+    class Meta:
+        model = Round
+        fields = ['id', 'team', 'prompt']

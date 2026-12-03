@@ -5,20 +5,8 @@ export interface TaskProps {
     details: string
 }
 
-interface DayProps {
-    details: string
-    tasks: TaskProps[]
+export interface HospitalProps {
     title: string
-}
-
-export interface CaseProps {
-    title:string
-    days: DayProps[]
-}
-
-export interface RotationProps {
-    title: string
-    cases: CaseProps[]
 }
 
 export interface CourseProps {
@@ -27,7 +15,7 @@ export interface CourseProps {
     details: string | ReactNode
     id: number
     is_active: boolean
-    rotations: RotationProps[]
+    hospitals: HospitalProps[]
     title: string
     url: string
 }
@@ -50,6 +38,39 @@ export interface TeamProps {
 export interface RouteItem {
     path: string
     el: React.JSX.Element
+    children?: RouteItem[]
+}
+
+export interface Media {
+    id: number
+    title: string
+    upload: string
+    upload_date: Date
+}
+
+export interface PromptProps {
+    id: string
+    title: string
+    details: string
+    media: Media[]
+    next: PromptProps
+    release_date: Date
+}
+
+export interface Model {
+    type: string,
+    id: number
+}
+
+export interface Data {
+    [key: string]: string
+}
+
+export function displayDateTime(d: Date) {
+    const date = d.toLocaleString().replace(
+        /^(\d+)-(\d+)-(\d+)T(\d+:\d+).*$/, '$2 $3, $1 $4');
+    const month = +date.slice(0,2);
+    return months[month-1] + date.slice(2);
 }
 
 export function toTitleCase(text: string) {
@@ -58,11 +79,16 @@ export function toTitleCase(text: string) {
         .replace('-', ' ');
 }
 
-export function generateNestedRoute(parent:RouteItem, children:RouteItem[]) {
-    return <Route path={parent.path} element={parent.el}>
-        <Route index element={children[0].el} />
-        {children.map(({path, el}, i) =>
-            <Route key={i} path={path} element={el} />)}
+export function generateNestedRoute({path, el, children}:RouteItem) {
+    return <Route path={path} element={el}>
+        {children && <>
+            <Route index element={children[0].el} />
+            {children.map(({path: path2, el: el2, children: children2}, i) =>
+                children2 ?
+                    generateNestedRoute({
+                        path: path2, el: el2, children: children2})
+                    :
+                    <Route key={i} path={path2} element={el2} />)}</>}
     </Route>;
 }
 
@@ -81,5 +107,5 @@ export const initials = (user:UserProps) => {
     }
 };
 
-export const months = ['January', 'February', 'March', 'April', 'May', 'June',
+const months = ['January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'];

@@ -1,17 +1,16 @@
 import React from 'react';
 import Dashboard from './dashboard';
 import TabList from './tabList';
-import { generateNestedRoute} from './utils';
+import PromptSequence from './promptSequence';
 
-
-const promptSequence = <section>
-    TODO - BUILD OUT PROMPT SEQUENCE
-</section>;
 
 const quizzes = <section>
     TODO - BUILD OUT STATIC QUIZZES
 </section>;
 
+const orderSet = <section>
+    TODO - BUILD OUT ORDER SETS
+</section>;
 
 const rounds = <section>
     TODO - BUILD OUT ROUNDS
@@ -25,23 +24,26 @@ const urls = <section>
     TODO - BUILD OUT URLS
 </section>;
 
-const rotationTabs = [
-    {path: 'prompt-sequence', el: promptSequence},
+const hospitalTabs = [
+    {path: 'prompt-sequence', el: <PromptSequence />},
+    {path: 'order-set', el: orderSet},
     {path: 'static-media', el: staticMedia},
     {path: 'urls', el: urls},
     {path: 'rounds', el: rounds},
     {path: 'quizzes', el: quizzes}
 ];
 
-export const rotationRoutes = generateNestedRoute(
-    {path: 'rotation/:rotationId', el: <Rotation />},
-    rotationTabs);
+export const hospitalRoutes = {
+    path: 'hospital/:hospitalId',
+    el: <Hospital />,
+    children: hospitalTabs
+};
 
-export default function Rotation() {
+export default function Hospital({title = 'Hospital'}) {
     return <Dashboard
-        detail='Teams, interns and faculty in your rotations.'
-        title='Rotation'
+        detail='Teams, interns and faculty in your hospitals.'
+        title={title}
     >
-        <TabList tabs={rotationTabs}/>
+        <TabList tabs={hospitalTabs}/>
     </Dashboard>;
 };

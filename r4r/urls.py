@@ -18,10 +18,12 @@ def trigger_error(request):
 router = routers.DefaultRouter()
 router.register(r'user', views.UserViewSet)
 router.register(r'course', views.CourseViewSet)
-router.register(r'rotation', views.RotationViewSet)
+router.register(r'hospital', views.HospitalViewSet)
 router.register(r'team', views.TeamViewSet)
-router.register(r'case', views.CaseViewSet)
 router.register(r'prompt', views.PromptViewSet)
+router.register(r'media', views.MediaViewSet)
+router.register(r'quiz', views.QuizViewSet)
+router.register(r'round', views.RoundViewSet)
 
 
 urlpatterns = [
