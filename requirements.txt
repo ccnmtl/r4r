@@ -91,4 +91,4 @@ django-markdownify==0.9.7
 
 typing_extensions==4.16.0
 
-python-dotenv==1.2.4
+python-dotenv==1.2.5
